@@ -1,6 +1,8 @@
 # Bekchi Shashlik — Telegram Mini App
 
 Loyiha nomi (Vercel): **bekchi-shashlik**
+Production manzil: https://bekchi-shashlik.vercel.app (admin: /admin)
+Telegram bot: @bekchi_shashlik_bot
 Egasi: Abror (dasturchi emas — tushuntirishlar oddiy o'zbek tilida bo'lsin).
 
 ## Tuzilma
@@ -26,7 +28,7 @@ ADMIN_PASSWORD=test npm run dev   # http://localhost:3000 va /admin
 ```
 
 ## Deploy tartibi
-1. Env o'zgaruvchilarni (bir marta) qo'shish:
+1. Env o'zgaruvchilarni (bir marta) qo'shish (2026-12-11 da qo'shilgan):
    ```bash
    npx vercel link --yes --project bekchi-shashlik --token "$VERCEL_TOKEN"
    printf '%s' "$BOT_TOKEN" | npx vercel env add BOT_TOKEN production --token "$VERCEL_TOKEN"
