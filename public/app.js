@@ -43,11 +43,9 @@ const haptic = {
 const ver = (v) => Boolean(tg?.isVersionAtLeast?.(v));
 
 function applyTheme() {
-  const dark = tg ? tg.colorScheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.classList.toggle('dark', dark);
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   if (tg && ver('6.1')) {
-    try { tg.setHeaderColor('#16120f'); tg.setBackgroundColor(bg); } catch { /* */ }
+    try { tg.setHeaderColor('#0b0b0c'); tg.setBackgroundColor(bg); } catch { /* */ }
     if (ver('7.10')) try { tg.setBottomBarColor(bg); } catch { /* */ }
   }
 }
@@ -212,6 +210,14 @@ function renderHeader() {
   $('#r-name').textContent = st.name;
   document.title = st.name;
   $('#r-tagline').textContent = L(st.tagline);
+  $('#hl-1').textContent = t('hl1');
+  $('#hl-2').textContent = t('hl2');
+  const promo = [];
+  promo.push(`<h2>${t('promoTitle')}</h2><p>${t('promoSub')}</p>`);
+  if (st.deliveryEnabled) promo.push(`<div class="row"><b>${t('delivery')}</b><span>${t('promoDelivery')}${st.deliveryFee ? ` · ${money(st.deliveryFee)}` : ` · ${t('free')}`}</span></div>`);
+  if (st.pickupEnabled) promo.push(`<div class="row"><b>${t('pickup')}</b><span>${t('promoPickup')}</span></div>`);
+  promo.push(`<div class="row"><b>${t('hours')}</b><span>${esc(st.openTime)} – ${esc(st.closeTime)}</span></div>`);
+  $('#promo').innerHTML = promo.join('');
   $('#btn-lang').textContent = S.lang === 'uz' ? 'RU' : 'UZ';
   const pill = $('#open-pill');
   pill.classList.toggle('closed', !st.isOpen);
@@ -258,9 +264,10 @@ function renderMenu() {
     if (!items.length) continue;
     any = true;
     html += `<section class="section" id="sec-${c.id}" data-sec="${c.id}">
-      <div class="section-head"><h3>${esc(c.icon)} ${esc(L(c.name))}</h3><span>${t('nItems', items.length)}</span></div>
-      <div class="grid">${items.map((i) => `
+      <div class="section-head"><h3>${esc(L(c.name))}</h3><span>${t('nItems', items.length)}</span></div>
+      <div class="grid">${items.map((i, n) => `
         <article class="card${i.available ? '' : ' off'}" data-item="${i.id}">
+          <div class="card-top"><span class="num">${String(n + 1).padStart(2, '0')}</span><span class="p">${money(i.price)}</span></div>
           ${photo(i)}
           ${i.popular && i.available ? `<span class="badge">🔥 ${t('hit')}</span>` : ''}
           <div class="card-body">
@@ -504,7 +511,8 @@ function renderCheckout() {
     <div class="block-title">${t('addressTitle')}</div>
     <div class="block">
       <div class="field" style="margin:0">
-        <textarea class="input" id="f-address" rows="2" placeholder="${t('addressPh')}">${esc(f.address)}</textarea>
+        <label for="f-address">${t('addressLabel')}</label>
+        <textarea class="input" id="f-address" rows="3" placeholder="${t('addressPh')}">${esc(f.address)}</textarea>
         <button class="chip-btn ${loc ? 'ok' : ''}" id="get-loc">${loc ? `✅ ${t('locAdded')}` : `📍 ${t('addLoc')}`}</button>
       </div>
     </div>` : `

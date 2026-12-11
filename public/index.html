@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="theme-color" content="#16120f" />
+  <meta name="theme-color" content="#0b0b0c" />
+  <link rel="preload" href="/fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <title>Bekchi Shashlik</title>
   <link rel="icon" href="/logo.svg" type="image/svg+xml" />
   <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
@@ -15,14 +16,10 @@
     <!-- MENYU -->
     <section class="screen active" id="s-menu">
       <header class="hero">
-        <div class="hero-glow"></div>
-        <div class="hero-top">
+        <div class="topbar">
           <div class="brand">
             <img class="logo" src="/logo.svg" alt="" />
-            <div>
-              <h1 id="r-name">Bekchi Shashlik</h1>
-              <p id="r-tagline" class="tagline"></p>
-            </div>
+            <span class="wordmark" id="r-name">Bekchi Shashlik</span>
           </div>
           <div class="hero-actions">
             <button class="icon-btn" id="btn-orders" aria-label="Orders">
@@ -31,6 +28,8 @@
             <button class="lang-btn" id="btn-lang">RU</button>
           </div>
         </div>
+        <p class="eyebrow" id="r-tagline"></p>
+        <h1 class="headline"><span id="hl-1"></span> <em id="hl-2"></em></h1>
         <div class="hero-info">
           <span class="pill" id="open-pill"><i></i><b></b></span>
           <span class="pill ghost" id="time-pill"></span>
@@ -54,7 +53,11 @@
           <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
         </div>
       </main>
-      <footer class="contacts" id="contacts"></footer>
+      <section class="promo" id="promo"></section>
+      <footer class="footer">
+        <div class="contacts" id="contacts"></div>
+        <div class="big-mark">BEKCHI<span>🔥</span></div>
+      </footer>
     </section>
 
     <!-- SAVAT -->

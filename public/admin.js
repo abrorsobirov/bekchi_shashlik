@@ -14,7 +14,7 @@ const A = { token: localStorage.getItem('bs_admin') || '', menu: null, settings:
 if (tg) {
   tg.ready(); tg.expand();
   document.documentElement.classList.toggle('dark', tg.colorScheme === 'dark');
-  try { tg.setHeaderColor('#17120f'); } catch { /* */ }
+  try { tg.setHeaderColor('#0b0b0c'); } catch { /* */ }
 } else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
 
 async function api(action, data = {}) {
