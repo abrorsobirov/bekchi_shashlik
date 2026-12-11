@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Admin · Bekchi Shashlik</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+  <link rel="stylesheet" href="/app.css" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body class="admin">
+  <!-- Kirish -->
+  <section id="login" class="login hidden">
+    <img src="/logo.svg" class="login-logo" alt="" />
+    <h1>Admin panel</h1>
+    <p>Davom etish uchun parolni kiriting</p>
+    <form id="login-form">
+      <input class="input" id="pw" type="password" placeholder="Parol" autocomplete="current-password" />
+      <button class="cta center" type="submit" style="margin-top:12px">Kirish</button>
+    </form>
+  </section>
+
+  <!-- Asosiy -->
+  <section id="main" class="hidden">
+    <header class="a-head">
+      <div class="brand">
+        <img class="logo sm" src="/logo.svg" alt="" />
+        <div><b id="a-title">Bekchi Shashlik</b><small id="a-sub">Admin panel</small></div>
+      </div>
+      <div class="a-head-actions">
+        <a class="icon-btn" href="/" title="Menyu">👁</a>
+        <button class="icon-btn" id="logout" title="Chiqish"><svg viewBox="0 0 24 24" style="width:19px;height:19px"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg></button>
+      </div>
+    </header>
+
+    <div id="tab-orders" class="a-tab"></div>
+    <div id="tab-menu" class="a-tab hidden"></div>
+    <div id="tab-settings" class="a-tab hidden"></div>
+
+    <nav class="a-nav">
+      <button data-tab="orders" class="on"><span>🧾</span>Buyurtmalar<i id="new-badge" class="hidden"></i></button>
+      <button data-tab="menu"><span>🍢</span>Menyu</button>
+      <button data-tab="settings"><span>⚙️</span>Sozlamalar</button>
+    </nav>
+  </section>
+
+  <div class="sheet-wrap" id="sheet">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet" role="dialog"><div class="sheet-handle dark"></div><div id="sheet-content"></div></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <input type="file" id="file" accept="image/*" class="hidden" />
+
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>
