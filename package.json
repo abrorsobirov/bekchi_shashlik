@@ -1,0 +1,13 @@
+{
+  "name": "bekchi-shashlik",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bekchi Shashlik — Telegram Mini App (menyu, buyurtma, admin panel)",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

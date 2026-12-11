@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#16120f" />
+  <title>Bekchi Shashlik</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- MENYU -->
+    <section class="screen active" id="s-menu">
+      <header class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-top">
+          <div class="brand">
+            <img class="logo" src="/logo.svg" alt="" />
+            <div>
+              <h1 id="r-name">Bekchi Shashlik</h1>
+              <p id="r-tagline" class="tagline"></p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="icon-btn" id="btn-orders" aria-label="Orders">
+              <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6"/></svg>
+            </button>
+            <button class="lang-btn" id="btn-lang">RU</button>
+          </div>
+        </div>
+        <div class="hero-info">
+          <span class="pill" id="open-pill"><i></i><b></b></span>
+          <span class="pill ghost" id="time-pill"></span>
+          <span class="pill ghost" id="fee-pill"></span>
+        </div>
+      </header>
+
+      <div class="closed-banner hidden" id="closed-banner"></div>
+
+      <div class="sticky-bar" id="sticky-bar">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" autocomplete="off" enterkeyhint="search" />
+          <button id="search-clear" class="hidden" aria-label="clear">✕</button>
+        </label>
+        <nav class="tabs" id="tabs"></nav>
+      </div>
+
+      <main id="menu-list" class="menu-list">
+        <div class="skeleton-grid">
+          <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+        </div>
+      </main>
+      <footer class="contacts" id="contacts"></footer>
+    </section>
+
+    <!-- SAVAT -->
+    <section class="screen" id="s-cart">
+      <div class="page-head">
+        <button class="back" data-back>‹</button>
+        <h2 data-i="cart"></h2>
+        <button class="link danger" id="cart-clear" data-i="clear"></button>
+      </div>
+      <div class="page-body" id="cart-body"></div>
+    </section>
+
+    <!-- RASMIYLASHTIRISH -->
+    <section class="screen" id="s-checkout">
+      <div class="page-head">
+        <button class="back" data-back>‹</button>
+        <h2 data-i="checkout"></h2>
+        <span></span>
+      </div>
+      <div class="page-body" id="checkout-body"></div>
+    </section>
+
+    <!-- MUVAFFAQIYAT -->
+    <section class="screen" id="s-success">
+      <div class="page-body success" id="success-body"></div>
+    </section>
+
+    <!-- BUYURTMALARIM -->
+    <section class="screen" id="s-orders">
+      <div class="page-head">
+        <button class="back" data-back>‹</button>
+        <h2 data-i="myOrders"></h2>
+        <button class="link" id="orders-refresh">↻</button>
+      </div>
+      <div class="page-body" id="orders-body"></div>
+    </section>
+  </div>
+
+  <!-- Pastki tugma -->
+  <div class="actionbar hidden" id="actionbar">
+    <button class="cta" id="cta"><span class="cta-left"></span><span class="cta-right"></span></button>
+  </div>
+
+  <!-- Taom oynasi -->
+  <div class="sheet-wrap" id="sheet">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet" role="dialog">
+      <div class="sheet-handle"></div>
+      <div id="sheet-content"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
