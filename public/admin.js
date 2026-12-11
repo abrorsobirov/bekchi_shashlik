@@ -4,6 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const money = (n) => `${fmt(n)} so'm`;
+const imgUrl = (id) => `/api/image?id=${encodeURIComponent(id)}`;
 const UNITS = { skewer: 'six', portion: 'porsiya', piece: 'dona', kg: 'kg', l: 'litr' };
 const ST = {
   new: 'Yangi', accepted: 'Qabul qilindi', cooking: 'Tayyorlanmoqda', delivering: "Yo'lda", ready: 'Tayyor', done: 'Yakunlandi', cancelled: 'Bekor qilindi',
@@ -145,6 +146,7 @@ function renderOrders() {
           ${c.location ? `<div>🗺 <a href="https://maps.google.com/?q=${c.location.lat},${c.location.lng}" target="_blank">Xaritada ochish</a></div>` : ''}
           ${c.comment ? `<div>💬 ${esc(c.comment)}</div>` : ''}
           <div>${o.payment === 'card' ? "💳 Karta orqali o'tkazma" : '💵 Naqd pul'}</div>
+          ${o.payment === 'card' ? (o.receipt ? `<a class="rcpt" href="${imgUrl(o.receipt)}" target="_blank"><img src="${imgUrl(o.receipt)}" alt="" /><span>🧾 To'lov cheki — ko'rish uchun bosing</span></a>` : '<div class="muted">🧾 Chek hali yuborilmagan</div>') : ''}
         </div>
         <div class="o-items">
           ${o.items.map((l) => `<div class="row"><span>${esc(l.name.uz || l.name.ru)} × ${l.qty}</span><span>${money(l.sum)}</span></div>`).join('')}
@@ -172,7 +174,6 @@ $('#tab-orders').onclick = async (e) => {
 };
 
 // ---------- Menyu ----------
-const imgUrl = (id) => `/api/image?id=${encodeURIComponent(id)}`;
 async function saveMenu(msg = 'Saqlandi ✓') {
   const r = await api('saveMenu', { menu: A.menu });
   A.menu = r.menu;

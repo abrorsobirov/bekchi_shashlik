@@ -93,6 +93,44 @@ function thumb(item) {
 }
 const itemById = (id) => S.menu?.items.find((i) => i.id === id);
 
+function resizeImage(file, max = 1400) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      let q = 0.85; let url = c.toDataURL('image/jpeg', q);
+      while (url.length > 1_800_000 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
+      URL.revokeObjectURL(img.src);
+      resolve(url);
+    };
+    img.onerror = () => reject(new Error('img'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+function pickImage() {
+  return new Promise((resolve) => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = async () => {
+      const f = inp.files[0];
+      if (!f) return resolve(null);
+      try { resolve(await resizeImage(f)); } catch { toast(t('receiptFail'), true); resolve(null); }
+    };
+    inp.click();
+  });
+}
+async function uploadReceipt(order, dataUrl) {
+  await api('/api/order', { method: 'POST', body: JSON.stringify({ action: 'receipt', id: order.id, key: order.key, dataUrl }) });
+  order.receipt = true;
+  const mine = ls.get('orders', []).map((o) => (o.id === order.id ? { ...o, receipt: true } : o));
+  ls.set('orders', mine);
+}
+
 // ---------- Savat ----------
 function cartLines() {
   return Object.entries(S.cart)
@@ -525,7 +563,9 @@ function renderCheckout() {
       ${st.cashEnabled ? `<button class="pay-opt ${f.payment === 'cash' ? 'on' : ''}" data-pay="cash"><span class="pi">💵</span><span class="pt"><b>${t('cash')}</b><small>${t('cashSub')}</small></span><span class="radio"></span></button>` : ''}
       ${st.cardEnabled ? `<button class="pay-opt ${f.payment === 'card' ? 'on' : ''}" data-pay="card"><span class="pi">💳</span><span class="pt"><b>${t('card')}</b><small>Click · Payme · Uzum · ${t('bankApp')}</small></span><span class="radio"></span></button>` : ''}
     </div>
-    ${f.payment === 'card' && st.cardEnabled ? cardBox(tt.total) : ''}
+    ${f.payment === 'card' && st.cardEnabled ? cardBox(tt.total, S.receipt
+      ? `<div class="rcpt-row"><img src="${S.receipt}" alt="" /><span>✅ ${t('receiptAttached')}</span><button data-rcpt-del>✕</button></div>`
+      : `<button class="rcpt-btn" data-rcpt-add>📎 ${t('attachReceipt')}</button><small class="rcpt-note">${t('receiptOptional')}</small>`) : ''}
 
     <div class="block-title">${t('comment')}</div>
     <div class="block"><textarea class="input" id="f-comment" rows="2" placeholder="${t('commentPh')}">${esc(f.comment)}</textarea></div>
@@ -541,7 +581,7 @@ function renderCheckout() {
   bind('#f-phone', 'phone', (el) => { const v = formatPhone(el.value); if (el.value !== v) el.value = v; return v; });
 }
 
-function cardBox(total) {
+function cardBox(total, receiptHtml = '') {
   const st = S.settings;
   return `<div class="card-box">
     <small>${t('transferTo')} · ${money(total)}</small>
@@ -549,6 +589,7 @@ function cardBox(total) {
     <small>${esc(st.cardHolder)}</small>
     <div><button class="copy" data-copy="${esc(String(st.cardNumber).replace(/\s/g, ''))}">📋 ${t('copy')}</button></div>
     ${L(st.cardNote) ? `<p>${esc(L(st.cardNote))}</p>` : ''}
+    ${receiptHtml}
   </div>`;
 }
 
@@ -576,6 +617,8 @@ $('#checkout-body').addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#get-loc')) getLocation();
+  if (e.target.closest('[data-rcpt-add]')) pickImage().then((d) => { if (d) { S.receipt = d; haptic.ok(); renderCheckout(); } });
+  if (e.target.closest('[data-rcpt-del]')) { S.receipt = null; renderCheckout(); }
 });
 
 function getLocation() {
@@ -626,6 +669,10 @@ async function submitOrder() {
       }),
     });
     S.lastOrder = r.order;
+    if (S.receipt && r.order.payment === 'card') {
+      try { await uploadReceipt(r.order, S.receipt); } catch { toast(t('receiptFail'), true); }
+    }
+    S.receipt = null;
     const mine = ls.get('orders', []);
     ls.set('orders', [r.order, ...mine].slice(0, 30));
     S.cart = {};
@@ -653,7 +700,9 @@ function renderSuccess() {
     <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>${t('orderAccepted', o.id)}</h2>
     <p class="sub">${o.type === 'delivery' ? t('successDelivery') : t('successPickup')}${inTg ? ` ${t('botWillNotify')}` : ''}</p>
-    ${o.payment === 'card' && S.settings.cardEnabled ? cardBox(o.total) : ''}
+    ${o.payment === 'card' && S.settings.cardEnabled ? cardBox(o.total, o.receipt
+      ? `<div class="rcpt-row"><span>✅ ${t('receiptSent')}</span></div>`
+      : `<button class="rcpt-btn" data-rcpt-order="${esc(o.id)}">📎 ${t('sendReceipt')}</button>`) : ''}
     <div class="block summary" style="margin-top:12px">
       ${o.items.map((l) => `<div class="row"><span>${esc(L(l.name))} × ${l.qty}</span><b>${money(l.sum)}</b></div>`).join('')}
       ${o.type === 'delivery' ? `<div class="row"><span>${t('delivery')}</span><b>${o.deliveryFee ? money(o.deliveryFee) : t('free')}</b></div>` : ''}
@@ -686,6 +735,9 @@ async function renderOrders() {
         ${o.status !== 'cancelled' ? `<div class="track">${steps.map((s, i) => `<i class="${i <= idx ? 'on' : ''}"></i>`).join('')}</div>` : ''}
         <div class="order-items">${o.items.map((l) => `${esc(L(l.name))} × ${l.qty}`).join(', ')}</div>
         <div class="order-bottom"><span>${o.payment === 'card' ? '💳 ' + t('card') : '💵 ' + t('cash')}</span><span>${money(o.total)}</span></div>
+        ${o.payment === 'card' && o.status !== 'cancelled' ? (o.receipt
+          ? `<div class="rcpt-done">✅ ${t('receiptSent')}</div>`
+          : (o.key || inTg) && o.status !== 'done' ? `<button class="chip-btn" data-rcpt-order="${esc(o.id)}">📎 ${t('sendReceipt')}</button>` : '') : ''}
       </div>`;
     }).join('');
   };
@@ -697,6 +749,24 @@ async function renderOrders() {
     } catch { /* oflayn */ }
   }
 }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-rcpt-order]');
+  if (!b) return;
+  const id = b.dataset.rcptOrder;
+  const order = (S.lastOrder?.id === id && S.lastOrder) || ls.get('orders', []).find((o) => o.id === id);
+  if (!order) return;
+  const d = await pickImage();
+  if (!d) return;
+  b.disabled = true;
+  b.textContent = '…';
+  try {
+    await uploadReceipt(order, d);
+    if (S.lastOrder?.id === id) S.lastOrder.receipt = true;
+    haptic.ok();
+    toast(t('receiptSent'));
+    if (current() === 'success') renderSuccess(); else renderOrders();
+  } catch { haptic.err(); toast(t('receiptFail'), true); b.disabled = false; b.textContent = `📎 ${t('sendReceipt')}`; }
+});
 $('#orders-refresh').addEventListener('click', () => { haptic.soft(); renderOrders(); });
 
 // ---------- Yuklash ----------
