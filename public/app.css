@@ -335,3 +335,14 @@ textarea.input { resize: none; min-height: 76px; }
 .rcpt-row span { flex: 1; }
 .rcpt-row button { width: 32px; height: 32px; border-radius: 50%; background: rgba(0, 0, 0, .15); }
 .rcpt-done { margin-top: 10px; color: var(--ok); font-weight: 700; font-size: 13.5px; }
+
+/* Brend rasmi (oshpazlar) */
+.logo.round { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--accent); }
+.hero-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hero-main > div { min-width: 0; flex: 1; }
+.hero-avatar {
+  flex: none; width: 118px; height: 118px; border-radius: 50%; object-fit: cover; margin-top: 18px;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), 0 14px 40px rgba(255, 120, 0, .35);
+  animation: pop .5s cubic-bezier(.2, 1.6, .4, 1);
+}
+@media (max-width: 360px) { .hero-avatar { width: 92px; height: 92px; } }
