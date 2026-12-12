@@ -81,14 +81,15 @@ function toast(msg, err = false) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
-const imgUrl = (id) => (id ? `/api/image?id=${encodeURIComponent(id)}` : '');
+const imgUrl = (id) => (!id ? '' : /^https:/.test(id) ? id : `/api/image?id=${encodeURIComponent(id)}`);
 const catOf = (item) => S.menu.categories.find((c) => c.id === item.cat);
 function photo(item, cls = 'ph') {
-  if (item.image) return `<div class="${cls}"><img src="${imgUrl(item.image)}" alt="" loading="lazy" onload="this.classList.add('loaded')" /></div>`;
+  const emo = esc(catOf(item)?.icon || '🍽');
+  if (item.image) return `<div class="${cls}"><img src="${imgUrl(item.image)}" alt="" loading="lazy" onload="this.classList.add('loaded')" onerror="this.parentNode.classList.add('empty');this.parentNode.innerHTML='<span class=emo>${emo}</span>'" /></div>`;
   return `<div class="${cls} empty"><span class="emo">${esc(catOf(item)?.icon || '🍽')}</span></div>`;
 }
 function thumb(item) {
-  if (item?.image) return `<div class="thumb"><img src="${imgUrl(item.image)}" alt="" /></div>`;
+  if (item?.image) return `<div class="thumb"><img src="${imgUrl(item.image)}" alt="" onerror="this.remove()" /></div>`;
   return `<div class="thumb empty">${esc((item && catOf(item)?.icon) || '🍽')}</div>`;
 }
 const itemById = (id) => S.menu?.items.find((i) => i.id === id);
@@ -142,11 +143,8 @@ function totals() {
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const subtotal = lines.reduce((s, l) => s + l.qty * l.item.price, 0);
   const st = S.settings || {};
-  let fee = 0;
-  if (S.form.type === 'delivery') {
-    fee = st.deliveryFee || 0;
-    if (st.freeDeliveryFrom && subtotal >= st.freeDeliveryFrom) fee = 0;
-  }
+  const fee = 0; // yetkazish narxi haydovchi bilan kelishiladi
+  void st;
   return { lines, count, subtotal, fee, total: subtotal + fee };
 }
 function setQty(id, qty) {
@@ -252,7 +250,7 @@ function renderHeader() {
   $('#hl-2').textContent = t('hl2');
   const promo = [];
   promo.push(`<h2>${t('promoTitle')}</h2><p>${t('promoSub')}</p>`);
-  if (st.deliveryEnabled) promo.push(`<div class="row"><b>${t('delivery')}</b><span>${t('promoDelivery')}${st.deliveryFee ? ` · ${money(st.deliveryFee)}` : ` · ${t('free')}`}</span></div>`);
+  if (st.deliveryEnabled) promo.push(`<div class="row"><b>${t('delivery')}</b><span>${t('promoDelivery')}</span></div>`);
   if (st.pickupEnabled) promo.push(`<div class="row"><b>${t('pickup')}</b><span>${t('promoPickup')}</span></div>`);
   promo.push(`<div class="row"><b>${t('hours')}</b><span>${esc(st.openTime)} – ${esc(st.closeTime)}</span></div>`);
   $('#promo').innerHTML = promo.join('');
@@ -262,7 +260,7 @@ function renderHeader() {
   $('b', pill).textContent = !st.isOpen ? t('closedNow') : st.openTime === st.closeTime ? t('open247') : t('openUntil', st.closeTime);
   $('#time-pill').textContent = `⏱ ${L(st.deliveryTime)}`;
   $('#time-pill').classList.toggle('hidden', !st.deliveryEnabled || !L(st.deliveryTime));
-  $('#fee-pill').textContent = st.deliveryEnabled ? `🚚 ${st.deliveryFee ? money(st.deliveryFee) : t('free')}` : `🛍 ${t('pickupOnly')}`;
+  $('#fee-pill').textContent = st.deliveryEnabled ? `🚚 ${t('deliveryAvailable')}` : `🛍 ${t('pickupOnly')}`;
   const banner = $('#closed-banner');
   banner.classList.toggle('hidden', st.isOpen);
   banner.textContent = st.acceptOrders === false ? t('notAccepting') : t('closedBanner', st.openTime, st.closeTime);
@@ -458,15 +456,13 @@ function summaryHtml(tt, withFee) {
   let html = `<div class="block summary">
     <div class="row"><span>${t('subtotal')}</span><b>${money(tt.subtotal)}</b></div>`;
   if (withFee && S.form.type === 'delivery') {
-    html += `<div class="row"><span>${t('delivery')}</span><b class="${tt.fee ? '' : 'free'}">${tt.fee ? money(tt.fee) : t('free')}</b></div>`;
+    html += `<div class="row"><span>${t('delivery')}</span><b>${t('withDriver')}</b></div>`;
   }
   html += `<div class="row total"><span>${t('total')}</span><b>${money(withFee ? tt.total : tt.subtotal)}</b></div>`;
   if (st.minOrder && tt.subtotal < st.minOrder) {
     html += `<div class="hint warn">${t('minOrderHint', money(st.minOrder), money(st.minOrder - tt.subtotal))}</div>`;
-  } else if (st.deliveryEnabled && st.freeDeliveryFrom && st.deliveryFee && tt.subtotal < st.freeDeliveryFrom) {
-    const p = Math.min(100, (tt.subtotal / st.freeDeliveryFrom) * 100);
-    html += `<div class="hint">${t('freeDeliveryHint', money(st.freeDeliveryFrom - tt.subtotal))}<div class="progress"><i style="width:${p}%"></i></div></div>`;
   }
+  if (withFee && S.form.type === 'delivery') html += `<div class="hint">🚚 ${t('deliveryNote')}</div>`;
   return `${html}</div>`;
 }
 
@@ -705,7 +701,7 @@ function renderSuccess() {
       : `<button class="rcpt-btn" data-rcpt-order="${esc(o.id)}">📎 ${t('sendReceipt')}</button>`) : ''}
     <div class="block summary" style="margin-top:12px">
       ${o.items.map((l) => `<div class="row"><span>${esc(L(l.name))} × ${l.qty}</span><b>${money(l.sum)}</b></div>`).join('')}
-      ${o.type === 'delivery' ? `<div class="row"><span>${t('delivery')}</span><b>${o.deliveryFee ? money(o.deliveryFee) : t('free')}</b></div>` : ''}
+      ${o.type === 'delivery' ? `<div class="row"><span>${t('delivery')}</span><b>${t('withDriver')}</b></div>` : ''}
       <div class="row total"><span>${t('total')}</span><b>${money(o.total)}</b></div>
     </div>
     <button class="btn-sec" id="to-orders">${t('myOrders')}</button>`;

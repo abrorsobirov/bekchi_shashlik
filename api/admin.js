@@ -39,7 +39,7 @@ export default async function handler(req, res) {
         const menu = sanitizeMenu(body.menu);
         await setJSON('menu', menu);
         const keep = new Set(menu.items.map((i) => i.image).filter(Boolean));
-        for (const i of old.items) if (i.image && !keep.has(i.image)) await kv.del(`img:${i.image}`).catch(() => {});
+        for (const i of old.items) if (i.image && !/^https:/.test(i.image) && !keep.has(i.image)) await kv.del(`img:${i.image}`).catch(() => {});
         return send(res, 200, { ok: true, menu });
       }
 

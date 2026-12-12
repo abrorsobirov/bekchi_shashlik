@@ -4,7 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const money = (n) => `${fmt(n)} so'm`;
-const imgUrl = (id) => `/api/image?id=${encodeURIComponent(id)}`;
+const imgUrl = (id) => (/^https:/.test(id) ? id : `/api/image?id=${encodeURIComponent(id)}`);
 const UNITS = { skewer: 'six', portion: 'porsiya', piece: 'dona', kg: 'kg', l: 'litr' };
 const ST = {
   new: 'Yangi', accepted: 'Qabul qilindi', cooking: 'Tayyorlanmoqda', delivering: "Yo'lda", ready: 'Tayyor', done: 'Yakunlandi', cancelled: 'Bekor qilindi',
@@ -150,7 +150,7 @@ function renderOrders() {
         </div>
         <div class="o-items">
           ${o.items.map((l) => `<div class="row"><span>${esc(l.name.uz || l.name.ru)} × ${l.qty}</span><span>${money(l.sum)}</span></div>`).join('')}
-          ${o.type === 'delivery' ? `<div class="row"><span>Yetkazib berish</span><span>${o.deliveryFee ? money(o.deliveryFee) : 'bepul'}</span></div>` : ''}
+          ${o.type === 'delivery' ? `<div class="row"><span>Yetkazib berish</span><span>haydovchi bilan kelishiladi</span></div>` : ''}
           <div class="row t"><span>Jami</span><span>${money(o.total)}</span></div>
         </div>
         <div class="o-actions">${actions(o)}</div>
@@ -393,8 +393,8 @@ function renderSettings() {
     <div class="block-title">Yetkazib berish</div>
     <div class="block">
       <div style="margin:-6px 0 8px">${sw('deliveryEnabled', 'Yetkazib berish')}${sw('pickupEnabled', 'Olib ketish')}</div>
-      <div class="grid2">${num('deliveryFee', "Yetkazish narxi (so'm)")}${num('minOrder', "Minimal buyurtma (so'm)")}</div>
-      ${num('freeDeliveryFrom', "Bepul yetkazish (shu summadan, 0 = yo'q)")}
+      ${num('minOrder', "Minimal buyurtma (so'm, 0 = yo'q)")}
+      <small class="muted" style="display:block;margin:-4px 2px 10px">Yetkazib berish narxi buyurtmaga qo'shilmaydi — mijoz haydovchi bilan kelishadi.</small>
       <div class="grid2">${inp('deliveryTime.uz', 'Yetkazish vaqti (UZ)', s.deliveryTime.uz)}${inp('deliveryTime.ru', 'Yetkazish vaqti (RU)', s.deliveryTime.ru)}</div>
     </div>
 
