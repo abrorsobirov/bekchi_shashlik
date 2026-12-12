@@ -150,7 +150,6 @@ function renderOrders() {
         </div>
         <div class="o-items">
           ${o.items.map((l) => `<div class="row"><span>${esc(l.name.uz || l.name.ru)} × ${l.qty}</span><span>${money(l.sum)}</span></div>`).join('')}
-          ${o.type === 'delivery' ? `<div class="row"><span>Yetkazib berish</span><span>haydovchi bilan kelishiladi</span></div>` : ''}
           <div class="row t"><span>Jami</span><span>${money(o.total)}</span></div>
         </div>
         <div class="o-actions">${actions(o)}</div>
@@ -394,7 +393,6 @@ function renderSettings() {
     <div class="block">
       <div style="margin:-6px 0 8px">${sw('deliveryEnabled', 'Yetkazib berish')}${sw('pickupEnabled', 'Olib ketish')}</div>
       ${num('minOrder', "Minimal buyurtma (so'm, 0 = yo'q)")}
-      <small class="muted" style="display:block;margin:-4px 2px 10px">Yetkazib berish narxi buyurtmaga qo'shilmaydi — mijoz haydovchi bilan kelishadi.</small>
       <div class="grid2">${inp('deliveryTime.uz', 'Yetkazish vaqti (UZ)', s.deliveryTime.uz)}${inp('deliveryTime.ru', 'Yetkazish vaqti (RU)', s.deliveryTime.ru)}</div>
     </div>
 

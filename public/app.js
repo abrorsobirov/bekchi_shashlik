@@ -455,14 +455,10 @@ function summaryHtml(tt, withFee) {
   const st = S.settings;
   let html = `<div class="block summary">
     <div class="row"><span>${t('subtotal')}</span><b>${money(tt.subtotal)}</b></div>`;
-  if (withFee && S.form.type === 'delivery') {
-    html += `<div class="row"><span>${t('delivery')}</span><b>${t('withDriver')}</b></div>`;
-  }
   html += `<div class="row total"><span>${t('total')}</span><b>${money(withFee ? tt.total : tt.subtotal)}</b></div>`;
   if (st.minOrder && tt.subtotal < st.minOrder) {
     html += `<div class="hint warn">${t('minOrderHint', money(st.minOrder), money(st.minOrder - tt.subtotal))}</div>`;
   }
-  if (withFee && S.form.type === 'delivery') html += `<div class="hint">🚚 ${t('deliveryNote')}</div>`;
   return `${html}</div>`;
 }
 
@@ -701,7 +697,6 @@ function renderSuccess() {
       : `<button class="rcpt-btn" data-rcpt-order="${esc(o.id)}">📎 ${t('sendReceipt')}</button>`) : ''}
     <div class="block summary" style="margin-top:12px">
       ${o.items.map((l) => `<div class="row"><span>${esc(L(l.name))} × ${l.qty}</span><b>${money(l.sum)}</b></div>`).join('')}
-      ${o.type === 'delivery' ? `<div class="row"><span>${t('delivery')}</span><b>${t('withDriver')}</b></div>` : ''}
       <div class="row total"><span>${t('total')}</span><b>${money(o.total)}</b></div>
     </div>
     <button class="btn-sec" id="to-orders">${t('myOrders')}</button>`;
